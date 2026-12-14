@@ -27,6 +27,13 @@ public interface UserAccountRepository extends Repository<UserAccount, Integer> 
             """)
     boolean canAccessWorkspace(@Param("userId") int userId, @Param("companyId") int companyId);
 
+    @Query("""
+            SELECT COUNT(u) > 0 FROM UserAccount u
+            WHERE u.id = :userId
+              AND u.role = com.hunter.user.UserRole.ADMIN
+            """)
+    boolean isAdmin(@Param("userId") int userId);
+
     @Modifying
     @Transactional
     @Query(value = """

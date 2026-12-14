@@ -14,17 +14,26 @@ public class WorkspaceAccess {
     }
 
     public boolean canAccess(Authentication authentication, int companyId) {
-        if (!(authentication instanceof JwtAuthenticationToken jwt) || !jwt.isAuthenticated() || companyId <= 0) {
+        Integer userId = extractUserId(authentication);
+        if (userId == null || companyId <= 0) {
             return false;
         }
-
-        int userId;
-        try {
-            userId = Integer.parseInt(jwt.getToken().getSubject());
-        } catch (NumberFormatException ex) {
-            return false;
-        }
-
         return users.canAccessWorkspace(userId, companyId);
+    }
+
+    public boolean isAdmin(Authentication authentication) {
+        Integer userId = extractUserId(authentication);
+        return userId != null && users.isAdmin(userId);
+    }
+
+    private Integer extractUserId(Authentication authentication) {
+        if (!(authentication instanceof JwtAuthenticationToken jwt) || !jwt.isAuthenticated()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(jwt.getToken().getSubject());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 }

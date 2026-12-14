@@ -6,7 +6,7 @@ import com.hunter.dto.UpdateIcpRequest;
 import com.hunter.entity.Icp;
 import com.hunter.exception.BadRequestException;
 import com.hunter.exception.ResourceNotFoundException;
-import com.hunter.repository.CompanyRepository;
+import com.hunter.workspace.CompanyRepository;
 import com.hunter.repository.IcpRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -7,6 +7,7 @@ import com.hunter.service.IcpService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public class IcpController {
         this.icpService = icpService;
     }
 
-    // TODO: Add @PreAuthorize (ADMIN only) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
     @PostMapping
     public ResponseEntity<IcpResponse> createIcp(
             @PathVariable Integer workspaceId,
@@ -30,13 +31,13 @@ public class IcpController {
                 .body(icpService.createIcp(workspaceId, request));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN or assigned workspace USER) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
     @GetMapping
     public ResponseEntity<List<IcpResponse>> getAllIcps(@PathVariable Integer workspaceId) {
         return ResponseEntity.ok(icpService.getAllIcps(workspaceId));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN or assigned workspace USER) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
     @GetMapping("/{icpId}")
     public ResponseEntity<IcpResponse> getIcpById(
             @PathVariable Integer workspaceId,
@@ -44,7 +45,7 @@ public class IcpController {
         return ResponseEntity.ok(icpService.getIcpById(workspaceId, icpId));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN or assigned workspace USER) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
     @PatchMapping("/{icpId}")
     public ResponseEntity<IcpResponse> updateIcp(
             @PathVariable Integer workspaceId,
@@ -53,7 +54,7 @@ public class IcpController {
         return ResponseEntity.ok(icpService.updateIcp(workspaceId, icpId, request));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN only) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
     @DeleteMapping("/{icpId}")
     public ResponseEntity<Void> deleteIcp(
             @PathVariable Integer workspaceId,

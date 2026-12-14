@@ -7,6 +7,7 @@ import com.hunter.service.ProspectService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public class ProspectController {
         this.prospectService = prospectService;
     }
 
-    // TODO: Add @PreAuthorize (ADMIN only) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
     @PostMapping
     public ResponseEntity<ProspectResponse> createProspect(
             @PathVariable Integer workspaceId,
@@ -31,7 +32,7 @@ public class ProspectController {
                 .body(prospectService.createProspect(workspaceId, icpId, request));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN or assigned workspace USER) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
     @GetMapping
     public ResponseEntity<List<ProspectResponse>> getProspectsByIcp(
             @PathVariable Integer workspaceId,
@@ -39,7 +40,7 @@ public class ProspectController {
         return ResponseEntity.ok(prospectService.getProspectsByIcp(workspaceId, icpId));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN only) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
     @PatchMapping("/{prospectId}")
     public ResponseEntity<ProspectResponse> updateProspect(
             @PathVariable Integer workspaceId,
@@ -50,7 +51,7 @@ public class ProspectController {
                 prospectService.updateProspect(workspaceId, icpId, prospectId, request));
     }
 
-    // TODO: Add @PreAuthorize (ADMIN only) after Dev 1 pushes security
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
     @DeleteMapping("/{prospectId}")
     public ResponseEntity<Void> deleteProspect(
             @PathVariable Integer workspaceId,
