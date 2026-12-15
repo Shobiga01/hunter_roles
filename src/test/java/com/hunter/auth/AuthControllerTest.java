@@ -136,7 +136,40 @@ class AuthControllerTest {
                                   "companyDomain": "acme.com"
                                 }
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(
+                        "Password must be between 12 and 1024 characters and cannot be blank"));
+    }
+
+    @Test
+    void registerRejectsInvalidEmailWithClearMessage() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Alice",
+                                  "email": "invalid-email",
+                                  "password": "very-secure-password-123",
+                                  "companyName": "Acme Corp",
+                                  "companyDomain": "acme.com"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Email format is invalid"));
+    }
+
+    @Test
+    void registerAdminEndpointIsNotPubliclyAccessible() throws Exception {
+        mockMvc.perform(post("/auth/register-admin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "super_admin",
+                                  "email": "superadmin@hunter.com",
+                                  "password": "very-secure-password-123"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

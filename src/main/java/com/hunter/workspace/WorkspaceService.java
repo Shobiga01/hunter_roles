@@ -18,6 +18,6 @@ public class WorkspaceService {
         return companies.findById(companyId)
                 .map(company -> new WorkspaceResponse(company.getId(), company.getName(),
                         company.getDomain(), company.getWebsite()))
-                .orElseThrow(() -> ApiException.notFound("Workspace not found"));
+                .orElseThrow(() -> ApiException.notFound("Workspace not found: " + companyId));
     }
 }

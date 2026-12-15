@@ -43,7 +43,10 @@ class WorkspaceControllerTest {
     @Test
     void unauthenticatedRequestIsRejected() throws Exception {
         mockMvc.perform(get("/workspaces/10"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value(
+                        "Authentication required: missing, expired, or invalid access token"));
     }
 
     @Test
@@ -65,7 +68,10 @@ class WorkspaceControllerTest {
         when(users.canAccessWorkspace(77, 20)).thenReturn(false);
 
         mockMvc.perform(get("/workspaces/20").with(jwt().jwt(j -> j.subject("77"))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value(
+                        "Access denied: you do not have permission to access this workspace or perform this action"));
     }
 
     @Test
@@ -74,6 +80,14 @@ class WorkspaceControllerTest {
         when(companies.findById(999)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/workspaces/999").with(jwt().jwt(j -> j.subject("1"))))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Workspace not found: 999"));
+    }
+
+    @Test
+    void returnsClearBadRequestForInvalidWorkspaceIdType() throws Exception {
+        mockMvc.perform(get("/workspaces/not-a-number").with(jwt().jwt(j -> j.subject("1"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Invalid parameter 'companyId': expected a valid int"));
     }
 }

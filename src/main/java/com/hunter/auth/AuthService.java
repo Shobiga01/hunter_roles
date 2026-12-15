@@ -25,9 +25,12 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        if (request == null || request.email() == null || request.email().isBlank() || request.email().length() > 255
-                || !InputValidation.isValidPassword(request.password(), 1, 1024, true)) {
-            throw ApiException.badRequest("Invalid login request");
+        if (request == null) {
+            throw ApiException.badRequest("Login details are required");
+        }
+        InputValidation.requireText(request.email(), 255, "Email is required and must be at most 255 characters");
+        if (!InputValidation.isValidPassword(request.password(), 1, 1024, true)) {
+            throw ApiException.badRequest("Password is required and must be at most 1024 characters");
         }
 
         UserAccount user = users.findWithCredentials(request.email().strip()).orElse(null);

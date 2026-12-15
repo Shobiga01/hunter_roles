@@ -22,7 +22,7 @@ public class IcpController {
         this.icpService = icpService;
     }
 
-    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
     @PostMapping
     public ResponseEntity<IcpResponse> createIcp(
             @PathVariable Integer workspaceId,

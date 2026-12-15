@@ -2,8 +2,6 @@ package com.hunter.auth;
 
 import java.sql.SQLException;
 
-import com.hunter.auth.dto.AdminRegistrationRequest;
-import com.hunter.auth.dto.AdminRegistrationResponse;
 import com.hunter.auth.dto.LoginRequest;
 import com.hunter.auth.dto.LoginResponse;
 import com.hunter.auth.dto.RegistrationRequest;
@@ -46,21 +44,6 @@ public class AuthController {
         } catch (DataIntegrityViolationException ex) {
             if (ex.getMostSpecificCause() instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
                 throw ApiException.conflict("Email or company domain already registered");
-            }
-            throw ex;
-        }
-    }
-
-    @PostMapping("/register-admin")
-    public ResponseEntity<AdminRegistrationResponse> registerAdmin(@RequestBody AdminRegistrationRequest request) {
-        try {
-            AdminRegistrationResponse response = registrationService.registerAdmin(request);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .cacheControl(CacheControl.noStore())
-                    .body(response);
-        } catch (DataIntegrityViolationException ex) {
-            if (ex.getMostSpecificCause() instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
-                throw ApiException.conflict("Email already registered");
             }
             throw ex;
         }
