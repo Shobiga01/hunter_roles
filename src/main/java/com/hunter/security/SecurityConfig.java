@@ -84,6 +84,17 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/register.html",
+                                "/workspaces.html",
+                                "/permissions.html",
+                                "/icps.html",
+                                "/prospects.html",
+                                "/styles.css",
+                                "/app.js",
+                                "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex

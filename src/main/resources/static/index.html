@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter Desk — Sign In</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <div class="brand-mark"><span class="brand-dot"></span>Hunter Desk</div>
+            <div>
+                <h2 class="auth-headline">Workspace intelligence, governed by precision roles.</h2>
+                <p class="auth-copy">Manage Ideal Customer Profiles, curated prospect ledgers, and live database-driven permissions from one desk.</p>
+            </div>
+            <div class="auth-meta">
+                <span>DYNAMIC RBAC</span>
+                <span>WORKSPACE ISOLATED</span>
+                <span>JWT AUTH</span>
+            </div>
+        </aside>
+
+        <main class="auth-main">
+            <section class="auth-card">
+                <h1>Sign in</h1>
+                <p class="auth-sub">Use your workspace user or global admin credentials.</p>
+                <div id="loginAlert" class="alert hidden"></div>
+
+                <form id="loginForm">
+                    <div class="field">
+                        <label for="email">Work Email</label>
+                        <input id="email" type="email" placeholder="name@company.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign in to desk</button>
+                </form>
+
+                <div class="auth-switch">
+                    <span>New company workspace?</span>
+                    <a href="/register.html">Register workspace →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+    <script>HunterApp.initLogin();</script>
+</body>
+</html>

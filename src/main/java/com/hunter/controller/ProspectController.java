@@ -22,7 +22,7 @@ public class ProspectController {
         this.prospectService = prospectService;
     }
 
-    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'PROSPECT', 'CREATE')")
     @PostMapping
     public ResponseEntity<ProspectResponse> createProspect(
             @PathVariable Integer workspaceId,
@@ -32,7 +32,7 @@ public class ProspectController {
                 .body(prospectService.createProspect(workspaceId, icpId, request));
     }
 
-    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'PROSPECT', 'READ')")
     @GetMapping
     public ResponseEntity<List<ProspectResponse>> getProspectsByIcp(
             @PathVariable Integer workspaceId,
@@ -40,7 +40,7 @@ public class ProspectController {
         return ResponseEntity.ok(prospectService.getProspectsByIcp(workspaceId, icpId));
     }
 
-    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'PROSPECT', 'UPDATE')")
     @PatchMapping("/{prospectId}")
     public ResponseEntity<ProspectResponse> updateProspect(
             @PathVariable Integer workspaceId,
@@ -51,7 +51,7 @@ public class ProspectController {
                 prospectService.updateProspect(workspaceId, icpId, prospectId, request));
     }
 
-    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'PROSPECT', 'DELETE')")
     @DeleteMapping("/{prospectId}")
     public ResponseEntity<Void> deleteProspect(
             @PathVariable Integer workspaceId,

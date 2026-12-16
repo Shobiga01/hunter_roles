@@ -22,7 +22,7 @@ public class IcpController {
         this.icpService = icpService;
     }
 
-    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'ICP', 'CREATE')")
     @PostMapping
     public ResponseEntity<IcpResponse> createIcp(
             @PathVariable Integer workspaceId,
@@ -31,13 +31,13 @@ public class IcpController {
                 .body(icpService.createIcp(workspaceId, request));
     }
 
-    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'ICP', 'READ')")
     @GetMapping
     public ResponseEntity<List<IcpResponse>> getAllIcps(@PathVariable Integer workspaceId) {
         return ResponseEntity.ok(icpService.getAllIcps(workspaceId));
     }
 
-    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'ICP', 'READ')")
     @GetMapping("/{icpId}")
     public ResponseEntity<IcpResponse> getIcpById(
             @PathVariable Integer workspaceId,
@@ -45,7 +45,7 @@ public class IcpController {
         return ResponseEntity.ok(icpService.getIcpById(workspaceId, icpId));
     }
 
-    @PreAuthorize("@workspaceAccess.canAccess(authentication, #workspaceId)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'ICP', 'UPDATE')")
     @PatchMapping("/{icpId}")
     public ResponseEntity<IcpResponse> updateIcp(
             @PathVariable Integer workspaceId,
@@ -54,7 +54,7 @@ public class IcpController {
         return ResponseEntity.ok(icpService.updateIcp(workspaceId, icpId, request));
     }
 
-    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    @PreAuthorize("@workspaceAccess.hasPermission(authentication, #workspaceId, 'ICP', 'DELETE')")
     @DeleteMapping("/{icpId}")
     public ResponseEntity<Void> deleteIcp(
             @PathVariable Integer workspaceId,

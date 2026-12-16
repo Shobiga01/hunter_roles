@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter Desk — Register Workspace</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <div class="brand-mark"><span class="brand-dot"></span>Hunter Desk</div>
+            <div>
+                <h2 class="auth-headline">Spin up a dedicated company workspace.</h2>
+                <p class="auth-copy">New accounts are provisioned with the workspace USER role by default and isolated to your company.</p>
+            </div>
+            <div class="auth-meta">
+                <span>DEFAULT ROLE: USER</span>
+                <span>12+ CHAR PASSWORD</span>
+            </div>
+        </aside>
+
+        <main class="auth-main">
+            <section class="auth-card">
+                <h1>Register workspace</h1>
+                <p class="auth-sub">Create your company and first workspace user.</p>
+                <div id="registerAlert" class="alert hidden"></div>
+
+                <form id="registerForm">
+                    <div class="field">
+                        <label for="name">Full Name</label>
+                        <input id="name" type="text" placeholder="David Sales" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Work Email</label>
+                        <input id="email" type="email" placeholder="david@company.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password (12+ characters)</label>
+                        <input id="password" type="password" minlength="12" placeholder="At least 12 characters" required>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="companyName">Company Name</label>
+                            <input id="companyName" type="text" placeholder="Acme Solutions" required>
+                        </div>
+                        <div class="field">
+                            <label for="companyDomain">Company Domain</label>
+                            <input id="companyDomain" type="text" placeholder="acmesolutions.com" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Create workspace</button>
+                </form>
+
+                <div class="auth-switch">
+                    <span>Already have an account?</span>
+                    <a href="/index.html">← Back to sign in</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+    <script>HunterApp.initRegister();</script>
+</body>
+</html>

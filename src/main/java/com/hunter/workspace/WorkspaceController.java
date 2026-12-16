@@ -1,5 +1,7 @@
 package com.hunter.workspace;
 
+import java.util.List;
+
 import com.hunter.workspace.dto.WorkspaceResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +15,11 @@ public class WorkspaceController {
 
     public WorkspaceController(WorkspaceService workspaceService) {
         this.workspaceService = workspaceService;
+    }
+
+    @GetMapping
+    public List<WorkspaceResponse> getAllWorkspaces() {
+        return workspaceService.getAllWorkspaces();
     }
 
     @GetMapping("/{companyId}")

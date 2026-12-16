@@ -1,5 +1,7 @@
 package com.hunter.workspace;
 
+import java.util.List;
+
 import com.hunter.common.exception.ApiException;
 import com.hunter.workspace.dto.WorkspaceResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +13,14 @@ public class WorkspaceService {
 
     public WorkspaceService(CompanyRepository companies) {
         this.companies = companies;
+    }
+
+    @PreAuthorize("@workspaceAccess.isAdmin(authentication)")
+    public List<WorkspaceResponse> getAllWorkspaces() {
+        return companies.findAll().stream()
+                .map(company -> new WorkspaceResponse(company.getId(), company.getName(),
+                        company.getDomain(), company.getWebsite()))
+                .toList();
     }
 
     @PreAuthorize("@workspaceAccess.canAccess(authentication, #companyId)")

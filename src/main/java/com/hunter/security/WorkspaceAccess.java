@@ -26,6 +26,14 @@ public class WorkspaceAccess {
         return userId != null && users.isAdmin(userId);
     }
 
+    public boolean hasPermission(Authentication authentication, int companyId, String resource, String action) {
+        Integer userId = extractUserId(authentication);
+        if (userId == null || companyId <= 0 || resource == null || action == null) {
+            return false;
+        }
+        return users.hasPermission(userId, companyId, resource, action);
+    }
+
     private Integer extractUserId(Authentication authentication) {
         if (!(authentication instanceof JwtAuthenticationToken jwt) || !jwt.isAuthenticated()) {
             return null;

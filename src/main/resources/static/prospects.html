@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter Desk — Prospects</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header id="topbar" class="topbar"></header>
+
+    <main class="page-wrap">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Account Ledger</div>
+                <h1>Prospects</h1>
+            </div>
+            <div class="header-actions">
+                <select id="icpSelector" aria-label="Select ICP"></select>
+                <a class="btn" href="/icps.html">← Back to ICPs</a>
+                <button id="newProspectBtn" class="btn btn-primary hidden">+ Add Prospect</button>
+            </div>
+        </div>
+
+        <div id="prospectAlert" class="alert hidden"></div>
+
+        <section class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Domain</th>
+                            <th>Industry</th>
+                            <th>HQ Country</th>
+                            <th>Employees</th>
+                            <th>Apollo ID</th>
+                            <th id="prospectActionHeader">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prospectTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="drawerBackdrop" class="drawer-backdrop hidden">
+        <div class="drawer">
+            <div>
+                <div class="drawer-head">
+                    <h2 id="drawerTitle">Add Prospect</h2>
+                    <button type="button" class="btn btn-sm" id="closeDrawerBtn">Close</button>
+                </div>
+                <div id="drawerAlert" class="alert hidden"></div>
+                <form id="prospectForm">
+                    <div class="field">
+                        <label for="pName">Company Name</label>
+                        <input id="pName" type="text" required>
+                    </div>
+                    <div class="field">
+                        <label for="pDomain">Domain</label>
+                        <input id="pDomain" type="text" placeholder="techflow.com" required>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="pApollo">Apollo Org ID</label>
+                            <input id="pApollo" type="text" placeholder="AP-1001">
+                        </div>
+                        <div class="field">
+                            <label for="pEmployees">Employees</label>
+                            <input id="pEmployees" type="number" min="0">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="pWebsite">Website</label>
+                        <input id="pWebsite" type="text" placeholder="https://techflow.com">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="pIndustry">Industry</label>
+                            <input id="pIndustry" type="text" placeholder="SaaS">
+                        </div>
+                        <div class="field">
+                            <label for="pCountry">HQ Country</label>
+                            <input id="pCountry" type="text" placeholder="United States">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Save Prospect</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+    <script>HunterApp.initProspects();</script>
+</body>
+</html>

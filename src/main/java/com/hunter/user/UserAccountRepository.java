@@ -1,5 +1,6 @@
 package com.hunter.user;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -10,6 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface UserAccountRepository extends Repository<UserAccount, Integer> {
     UserAccount save(UserAccount user);
+
+    Optional<UserAccount> findById(Integer id);
+
+    List<UserAccount> findAll();
 
     boolean existsByEmailIgnoreCase(String email);
 
@@ -34,15 +39,40 @@ public interface UserAccountRepository extends Repository<UserAccount, Integer> 
             """)
     boolean isAdmin(@Param("userId") int userId);
 
+    @Query("""
+            SELECT COUNT(u) > 0 FROM UserAccount u
+            WHERE u.id = :userId
+              AND (
+                u.role = com.hunter.user.UserRole.ADMIN
+                OR (
+                  u.role = com.hunter.user.UserRole.USER
+                  AND u.companyId = :companyId
+                  AND EXISTS (
+                    SELECT 1 FROM com.hunter.entity.RolePermission rp
+                    WHERE rp.id.roleId = u.roleId
+                      AND UPPER(rp.resource.name) = UPPER(:resource)
+                      AND UPPER(rp.action.name) = UPPER(:action)
+                  )
+                )
+              )
+            """)
+    boolean hasPermission(
+            @Param("userId") int userId,
+            @Param("companyId") int companyId,
+            @Param("resource") String resource,
+            @Param("action") String action);
+
     @Modifying
     @Transactional
     @Query(value = """
             INSERT INTO users (company_id, name, email, role, password_hash)
             VALUES (:companyId, :name, :email, :role, :hash)
-            ON CONFLICT (LOWER(email)) DO UPDATE
-            SET password_hash = COALESCE(users.password_hash, EXCLUDED.password_hash)
-            WHERE users.role = EXCLUDED.role
-              AND users.company_id IS NOT DISTINCT FROM EXCLUDED.company_id
+            ON DUPLICATE KEY UPDATE
+                password_hash = IF(
+                    users.role = VALUES(role) AND users.company_id <=> VALUES(company_id),
+                    COALESCE(users.password_hash, VALUES(password_hash)),
+                    users.password_hash
+                )
             """, nativeQuery = true)
     int provision(@Param("companyId") Integer companyId, @Param("name") String name,
             @Param("email") String email, @Param("role") String role, @Param("hash") String hash);
