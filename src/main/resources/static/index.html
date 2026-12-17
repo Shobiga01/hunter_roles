@@ -33,7 +33,7 @@
         </aside>
 
         <main class="auth-main">
-            <section class="auth-card">
+            <section id="loginCard" class="auth-card">
                 <h1>Welcome back</h1>
                 <p class="auth-sub">Sign in with your work email to open your workspace.</p>
                 <div id="loginAlert" class="alert hidden"></div>
@@ -75,6 +75,16 @@
                 <div class="auth-switch">
                     <span>New to Hunter?</span>
                     <a href="/register.html">Create a workspace →</a>
+                </div>
+            </section>
+
+            <section id="roleChoiceCard" class="auth-card hidden">
+                <h1>Choose how to continue</h1>
+                <p class="auth-sub">Select which access profile you want to use for this session.</p>
+                <div id="roleChoiceList" class="role-choice-list"></div>
+                <div class="auth-switch">
+                    <span>Different account?</span>
+                    <a href="#" id="switchAccountLink">← Back to sign in</a>
                 </div>
             </section>
         </main>

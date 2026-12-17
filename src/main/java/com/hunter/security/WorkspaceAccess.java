@@ -1,9 +1,12 @@
 package com.hunter.security;
 
 import com.hunter.user.UserAccountRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Component("workspaceAccess")
 public class WorkspaceAccess {
@@ -31,7 +34,26 @@ public class WorkspaceAccess {
         if (userId == null || companyId <= 0 || resource == null || action == null) {
             return false;
         }
+        Integer activeRoleId = extractActiveRoleId();
+        if (activeRoleId != null) {
+            return users.hasPermissionForRole(userId, companyId, activeRoleId, resource, action);
+        }
         return users.hasPermission(userId, companyId, resource, action);
+    }
+
+    private Integer extractActiveRoleId() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+            HttpServletRequest req = attrs.getRequest();
+            String raw = req.getHeader("X-Active-Role");
+            if (raw != null && !raw.isBlank()) {
+                try {
+                    return Integer.parseInt(raw.strip());
+                } catch (NumberFormatException ignored) {
+                    return -1;
+                }
+            }
+        }
+        return null;
     }
 
     private Integer extractUserId(Authentication authentication) {

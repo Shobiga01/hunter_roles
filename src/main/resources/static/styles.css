@@ -1034,6 +1034,36 @@ tr:last-child td {
     font-size: 12px;
 }
 
+.role-choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.role-check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.role-check-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.role-check-item input {
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
 /* ---------- Slide-Over Drawer ---------- */
 .drawer-backdrop {
     position: fixed;

@@ -80,6 +80,51 @@ public interface UserAccountRepository extends Repository<UserAccount, Integer> 
             @Param("resource") String resource,
             @Param("action") String action);
 
+    @Query("""
+            SELECT COUNT(u) > 0 FROM UserAccount u
+            WHERE u.id = :userId
+              AND (
+                u.role = com.hunter.user.UserRole.ADMIN
+                OR (
+                  u.role = com.hunter.user.UserRole.USER
+                  AND u.companyId = :companyId
+                  AND EXISTS (
+                    SELECT 1 FROM com.hunter.entity.UserRoleAssignment ura
+                    WHERE ura.id.userId = u.id AND ura.id.roleId = :roleId
+                  )
+                  AND (
+                    EXISTS (
+                      SELECT 1 FROM com.hunter.entity.UserPermission up
+                      WHERE up.id.userId = u.id
+                        AND UPPER(up.resource.name) = UPPER(:resource)
+                        AND UPPER(up.action.name) = UPPER(:action)
+                        AND up.allowed = true
+                    )
+                    OR (
+                      NOT EXISTS (
+                        SELECT 1 FROM com.hunter.entity.UserPermission up
+                        WHERE up.id.userId = u.id
+                          AND UPPER(up.resource.name) = UPPER(:resource)
+                          AND UPPER(up.action.name) = UPPER(:action)
+                      )
+                      AND EXISTS (
+                        SELECT 1 FROM com.hunter.entity.RolePermission rp
+                        WHERE rp.id.roleId = :roleId
+                          AND UPPER(rp.resource.name) = UPPER(:resource)
+                          AND UPPER(rp.action.name) = UPPER(:action)
+                      )
+                    )
+                  )
+                )
+              )
+            """)
+    boolean hasPermissionForRole(
+            @Param("userId") int userId,
+            @Param("companyId") int companyId,
+            @Param("roleId") int roleId,
+            @Param("resource") String resource,
+            @Param("action") String action);
+
     @Modifying
     @Transactional
     @Query(value = """

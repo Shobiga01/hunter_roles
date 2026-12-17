@@ -1,17 +1,19 @@
 package com.hunter.dto;
 
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 
 public class AssignUserRoleRequest {
 
-    @NotNull(message = "roleId is required")
-    private Integer roleId;
+    @NotEmpty(message = "At least one roleId is required")
+    private List<@NotNull Integer> roleIds;
 
-    public Integer getRoleId() {
-        return roleId;
+    public List<Integer> getRoleIds() {
+        return roleIds;
     }
 
-    public void setRoleId(Integer roleId) {
-        this.roleId = roleId;
+    public void setRoleIds(List<Integer> roleIds) {
+        this.roleIds = roleIds;
     }
 }

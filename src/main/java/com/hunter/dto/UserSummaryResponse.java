@@ -1,6 +1,7 @@
 package com.hunter.dto;
 
 import com.hunter.user.UserAccount;
+import java.util.List;
 
 public class UserSummaryResponse {
 
@@ -9,16 +10,16 @@ public class UserSummaryResponse {
     private String name;
     private String email;
     private String role;
-    private Integer roleId;
+    private List<Integer> roleIds;
 
-    public static UserSummaryResponse from(UserAccount user, Integer roleId) {
+    public static UserSummaryResponse from(UserAccount user, List<Integer> roleIds) {
         UserSummaryResponse response = new UserSummaryResponse();
         response.setId(user.getId());
         response.setCompanyId(user.getCompanyId());
         response.setName(user.getName());
         response.setEmail(user.getEmail());
         response.setRole(user.getRole().name());
-        response.setRoleId(roleId);
+        response.setRoleIds(roleIds);
         return response;
     }
 
@@ -62,11 +63,11 @@ public class UserSummaryResponse {
         this.role = role;
     }
 
-    public Integer getRoleId() {
-        return roleId;
+    public List<Integer> getRoleIds() {
+        return roleIds;
     }
 
-    public void setRoleId(Integer roleId) {
-        this.roleId = roleId;
+    public void setRoleIds(List<Integer> roleIds) {
+        this.roleIds = roleIds;
     }
 }

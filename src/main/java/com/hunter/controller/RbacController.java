@@ -96,7 +96,7 @@ public class RbacController {
     public ResponseEntity<UserSummaryResponse> assignUserRole(
             @PathVariable Integer userId,
             @Valid @RequestBody AssignUserRoleRequest request) {
-        return ResponseEntity.ok(rbacService.assignUserRole(userId, request.getRoleId()));
+        return ResponseEntity.ok(rbacService.assignUserRoles(userId, request.getRoleIds()));
     }
 
     @GetMapping("/users/{userId}/permissions")

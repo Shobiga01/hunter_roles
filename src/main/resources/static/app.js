@@ -2,6 +2,7 @@ const HunterApp = (() => {
     const TOKEN_KEY = "hunter_token";
     const WS_KEY = "hunter_workspace_id";
     const ICP_KEY = "hunter_icp_id";
+    const ACTIVE_ROLE_KEY = "hunter_active_role_id";
     const SIDEBAR_KEY = "hunter_sidebar_collapsed";
 
     let currentUser = null;
@@ -18,6 +19,7 @@ const HunterApp = (() => {
         sessionStorage.removeItem(TOKEN_KEY);
         sessionStorage.removeItem(WS_KEY);
         sessionStorage.removeItem(ICP_KEY);
+        sessionStorage.removeItem(ACTIVE_ROLE_KEY);
     }
 
     function showToast(message, isError = false) {
@@ -90,6 +92,10 @@ const HunterApp = (() => {
         const token = getToken();
         if (token) {
             headers["Authorization"] = "Bearer " + token;
+        }
+        const activeRoleId = sessionStorage.getItem(ACTIVE_ROLE_KEY);
+        if (activeRoleId && !headers["X-Active-Role"]) {
+            headers["X-Active-Role"] = activeRoleId;
         }
 
         const res = await fetch(path, { ...options, headers });
@@ -240,7 +246,7 @@ const HunterApp = (() => {
             <div class="topbar-right">
                 <div class="user-chip">
                     <span>${escapeHtml(currentUser.name)}</span>
-                    <span class="role-pill ${currentUser.admin ? "admin" : "user"}">${escapeHtml(currentUser.role)}</span>
+                    <span class="role-pill ${currentUser.admin ? "admin" : "user"}">${escapeHtml(currentUser.activeRoleName || currentUser.role)}</span>
                 </div>
                 <button class="btn btn-sm" id="logoutBtn">Sign out</button>
             </div>
@@ -259,13 +265,55 @@ const HunterApp = (() => {
         return stored ? Number(stored) : null;
     }
 
+    function formatRoleLabel(name) {
+        return String(name || "")
+            .toLowerCase()
+            .split("_")
+            .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+            .join(" ");
+    }
+
+    function showRoleChoice(me) {
+        document.getElementById("loginCard").classList.add("hidden");
+        const card = document.getElementById("roleChoiceCard");
+        const list = document.getElementById("roleChoiceList");
+        list.innerHTML = me.roles
+            .map(
+                (r) =>
+                    `<button type="button" class="btn btn-primary btn-full" data-choose-role="${r.id}">Continue as ${escapeHtml(formatRoleLabel(r.name))}</button>`
+            )
+            .join("");
+
+        list.querySelectorAll("[data-choose-role]").forEach((btn) => {
+            btn.onclick = () => {
+                sessionStorage.setItem(ACTIVE_ROLE_KEY, btn.dataset.chooseRole);
+                window.location.href = "/icps.html";
+            };
+        });
+
+        document.getElementById("switchAccountLink").onclick = (e) => {
+            e.preventDefault();
+            clearSession();
+            card.classList.add("hidden");
+            document.getElementById("loginCard").classList.remove("hidden");
+        };
+
+        card.classList.remove("hidden");
+    }
+
     /* ---------- 1. Login Page ---------- */
     function initLogin() {
         initPasswordToggles();
         if (getToken()) {
             api("/auth/me")
                 .then((me) => {
-                    window.location.href = me.admin ? "/workspaces.html" : "/icps.html";
+                    if (me.admin) {
+                        window.location.href = "/workspaces.html";
+                    } else if (sessionStorage.getItem(ACTIVE_ROLE_KEY) || !me.roles || me.roles.length <= 1) {
+                        window.location.href = "/icps.html";
+                    } else {
+                        showRoleChoice(me);
+                    }
                 })
                 .catch(() => clearSession());
         }
@@ -274,6 +322,7 @@ const HunterApp = (() => {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             showAlert("loginAlert", "");
+            sessionStorage.removeItem(ACTIVE_ROLE_KEY);
             const email = document.getElementById("email").value.trim();
             const password = document.getElementById("password").value;
             setLoading(submitBtn, true, "Signing in...");
@@ -287,7 +336,17 @@ const HunterApp = (() => {
                 if (!me.admin && me.companyId) {
                     sessionStorage.setItem(WS_KEY, String(me.companyId));
                 }
-                window.location.href = me.admin ? "/workspaces.html" : "/icps.html";
+                if (me.admin) {
+                    window.location.href = "/workspaces.html";
+                } else if (me.roles && me.roles.length > 1) {
+                    setLoading(submitBtn, false);
+                    showRoleChoice(me);
+                } else {
+                    if (me.activeRoleId) {
+                        sessionStorage.setItem(ACTIVE_ROLE_KEY, String(me.activeRoleId));
+                    }
+                    window.location.href = "/icps.html";
+                }
             } catch (err) {
                 showAlert("loginAlert", err.message);
                 setLoading(submitBtn, false);
@@ -971,18 +1030,23 @@ const HunterApp = (() => {
             const tbody = document.getElementById("usersTableBody");
             tbody.innerHTML = users
                 .map((u) => {
+                    const userRoleIds = new Set(u.roleIds || []);
                     const roleControl =
                         u.role === "ADMIN"
                             ? `<span class="role-pill admin">GLOBAL ADMIN</span>`
-                            : `<select class="user-role-select" data-user="${u.id}">
+                            : `<div class="role-check-group" data-user-roles="${u.id}">
                                 ${editableRoles
                                     .filter((r) => !r.companyId || r.companyId === u.companyId)
                                     .map(
                                         (r) =>
-                                            `<option value="${r.id}" ${r.id === u.roleId ? "selected" : ""}>${escapeHtml(r.name)}</option>`
+                                            `<label class="role-check-item">
+                                                <input type="checkbox" value="${r.id}" ${userRoleIds.has(r.id) ? "checked" : ""}>
+                                                <span>${escapeHtml(r.name)}</span>
+                                             </label>`
                                     )
                                     .join("")}
-                               </select>`;
+                                <button type="button" class="btn btn-sm" data-save-roles="${u.id}">Save</button>
+                               </div>`;
                     const permBtn =
                         u.role === "ADMIN"
                             ? `<span class="chip-pill chip-indigo">All</span>`
@@ -999,14 +1063,22 @@ const HunterApp = (() => {
                 })
                 .join("");
 
-            tbody.querySelectorAll(".user-role-select").forEach((sel) => {
-                sel.onchange = async () => {
+            tbody.querySelectorAll("[data-save-roles]").forEach((btn) => {
+                btn.onclick = async () => {
+                    const userId = btn.dataset.saveRoles;
+                    const group = tbody.querySelector(`[data-user-roles="${userId}"]`);
+                    const checkedIds = Array.from(group.querySelectorAll("input:checked")).map((cb) => Number(cb.value));
+                    if (!checkedIds.length) {
+                        showToast("Select at least one role", true);
+                        return;
+                    }
                     try {
-                        await api(`/rbac/users/${sel.dataset.user}/role`, {
+                        await api(`/rbac/users/${userId}/role`, {
                             method: "PATCH",
-                            body: JSON.stringify({ roleId: Number(sel.value) })
+                            body: JSON.stringify({ roleIds: checkedIds })
                         });
-                        showToast("User role updated");
+                        showToast("User roles updated");
+                        await refreshAll();
                     } catch (err) {
                         showToast(err.message, true);
                         await refreshAll();

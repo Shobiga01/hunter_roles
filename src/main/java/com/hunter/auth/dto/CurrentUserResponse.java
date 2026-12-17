@@ -8,6 +8,11 @@ public record CurrentUserResponse(
         String email,
         String role,
         Integer companyId,
-        Integer roleId,
+        Integer activeRoleId,
+        String activeRoleName,
+        List<RoleOption> roles,
         boolean admin,
-        List<String> permissions) {}
+        List<String> permissions) {
+
+    public record RoleOption(Integer id, String name) {}
+}

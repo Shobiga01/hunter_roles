@@ -184,31 +184,38 @@ public class RbacService {
     public List<UserSummaryResponse> getAllUsers() {
         return userAccountRepository.findAll().stream()
                 .map(user -> {
-                    List<UserRoleAssignment> links = userRoleAssignmentRepository.findAllByIdUserId(user.getId());
-                    Integer roleId = links.isEmpty() ? null : links.get(0).getId().getRoleId();
-                    return UserSummaryResponse.from(user, roleId);
+                    List<Integer> roleIds = userRoleAssignmentRepository.findAllByIdUserId(user.getId())
+                            .stream()
+                            .map(link -> link.getId().getRoleId())
+                            .toList();
+                    return UserSummaryResponse.from(user, roleIds);
                 })
                 .toList();
     }
 
     @Transactional
-    public UserSummaryResponse assignUserRole(Integer userId, Integer roleId) {
+    public UserSummaryResponse assignUserRoles(Integer userId, List<Integer> roleIds) {
         UserAccount user = userAccountRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
         if (user.getRole() == UserRole.ADMIN) {
             throw new BadRequestException("Cannot reassign role for global ADMIN user");
         }
-        Role role = findRole(roleId);
-        if (role.isGlobalAdmin()) {
-            throw new BadRequestException("Cannot assign global ADMIN role to a workspace user");
-        }
-        if (role.getCompanyId() != null && !role.getCompanyId().equals(user.getCompanyId())) {
-            throw new BadRequestException("Role belongs to a different workspace");
+        List<Integer> distinctIds = roleIds.stream().distinct().toList();
+        for (Integer roleId : distinctIds) {
+            Role role = findRole(roleId);
+            if (role.isGlobalAdmin()) {
+                throw new BadRequestException("Cannot assign global ADMIN role to a workspace user");
+            }
+            if (role.getCompanyId() != null && !role.getCompanyId().equals(user.getCompanyId())) {
+                throw new BadRequestException("Role belongs to a different workspace");
+            }
         }
         userRoleAssignmentRepository.deleteAllByIdUserId(userId);
         userRoleAssignmentRepository.flush();
-        userRoleAssignmentRepository.save(new UserRoleAssignment(new UserRoleAssignmentId(userId, roleId)));
-        return UserSummaryResponse.from(user, roleId);
+        for (Integer roleId : distinctIds) {
+            userRoleAssignmentRepository.save(new UserRoleAssignment(new UserRoleAssignmentId(userId, roleId)));
+        }
+        return UserSummaryResponse.from(user, distinctIds);
     }
 
     @Transactional(readOnly = true)
