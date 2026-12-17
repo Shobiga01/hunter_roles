@@ -12,6 +12,8 @@ import com.hunter.entity.RolePermission;
 import com.hunter.entity.RolePermissionId;
 import com.hunter.entity.UserPermission;
 import com.hunter.entity.UserPermissionId;
+import com.hunter.entity.UserRoleAssignment;
+import com.hunter.entity.UserRoleAssignmentId;
 import com.hunter.exception.BadRequestException;
 import com.hunter.exception.ResourceNotFoundException;
 import com.hunter.repository.ActionRepository;
@@ -19,6 +21,7 @@ import com.hunter.repository.ResourceRepository;
 import com.hunter.repository.RolePermissionRepository;
 import com.hunter.repository.RoleRepository;
 import com.hunter.repository.UserPermissionRepository;
+import com.hunter.repository.UserRoleAssignmentRepository;
 import com.hunter.user.UserAccount;
 import com.hunter.user.UserAccountRepository;
 import com.hunter.user.UserRole;
@@ -39,6 +42,7 @@ public class RbacService {
     private final RoleRepository roleRepository;
     private final RolePermissionRepository rolePermissionRepository;
     private final UserPermissionRepository userPermissionRepository;
+    private final UserRoleAssignmentRepository userRoleAssignmentRepository;
     private final UserAccountRepository userAccountRepository;
     private final CompanyRepository companyRepository;
 
@@ -48,6 +52,7 @@ public class RbacService {
             RoleRepository roleRepository,
             RolePermissionRepository rolePermissionRepository,
             UserPermissionRepository userPermissionRepository,
+            UserRoleAssignmentRepository userRoleAssignmentRepository,
             UserAccountRepository userAccountRepository,
             CompanyRepository companyRepository) {
         this.resourceRepository = resourceRepository;
@@ -55,6 +60,7 @@ public class RbacService {
         this.roleRepository = roleRepository;
         this.rolePermissionRepository = rolePermissionRepository;
         this.userPermissionRepository = userPermissionRepository;
+        this.userRoleAssignmentRepository = userRoleAssignmentRepository;
         this.userAccountRepository = userAccountRepository;
         this.companyRepository = companyRepository;
     }
@@ -177,7 +183,11 @@ public class RbacService {
     @Transactional(readOnly = true)
     public List<UserSummaryResponse> getAllUsers() {
         return userAccountRepository.findAll().stream()
-                .map(UserSummaryResponse::from)
+                .map(user -> {
+                    List<UserRoleAssignment> links = userRoleAssignmentRepository.findAllByIdUserId(user.getId());
+                    Integer roleId = links.isEmpty() ? null : links.get(0).getId().getRoleId();
+                    return UserSummaryResponse.from(user, roleId);
+                })
                 .toList();
     }
 
@@ -195,8 +205,10 @@ public class RbacService {
         if (role.getCompanyId() != null && !role.getCompanyId().equals(user.getCompanyId())) {
             throw new BadRequestException("Role belongs to a different workspace");
         }
-        user.setRoleId(roleId);
-        return UserSummaryResponse.from(userAccountRepository.save(user));
+        userRoleAssignmentRepository.deleteAllByIdUserId(userId);
+        userRoleAssignmentRepository.flush();
+        userRoleAssignmentRepository.save(new UserRoleAssignment(new UserRoleAssignmentId(userId, roleId)));
+        return UserSummaryResponse.from(user, roleId);
     }
 
     @Transactional(readOnly = true)
@@ -207,8 +219,8 @@ public class RbacService {
             return List.of("*:*");
         }
         Set<String> effective = new LinkedHashSet<>();
-        if (user.getRoleId() != null) {
-            effective.addAll(rolePermissionRepository.findPermissionKeysByRoleId(user.getRoleId()));
+        for (UserRoleAssignment link : userRoleAssignmentRepository.findAllByIdUserId(userId)) {
+            effective.addAll(rolePermissionRepository.findPermissionKeysByRoleId(link.getId().getRoleId()));
         }
         for (UserPermission up : userPermissionRepository.findAllByIdUserId(userId)) {
             String key = up.getResource().getName().toUpperCase(Locale.ROOT)

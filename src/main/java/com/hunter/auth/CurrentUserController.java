@@ -3,8 +3,10 @@ package com.hunter.auth;
 import com.hunter.auth.dto.CurrentUserResponse;
 import com.hunter.common.exception.ApiException;
 import com.hunter.entity.UserPermission;
+import com.hunter.entity.UserRoleAssignment;
 import com.hunter.repository.RolePermissionRepository;
 import com.hunter.repository.UserPermissionRepository;
+import com.hunter.repository.UserRoleAssignmentRepository;
 import com.hunter.user.UserAccount;
 import com.hunter.user.UserAccountRepository;
 import com.hunter.user.UserRole;
@@ -25,14 +27,17 @@ public class CurrentUserController {
     private final UserAccountRepository users;
     private final RolePermissionRepository rolePermissions;
     private final UserPermissionRepository userPermissions;
+    private final UserRoleAssignmentRepository userRoleAssignments;
 
     public CurrentUserController(
             UserAccountRepository users,
             RolePermissionRepository rolePermissions,
-            UserPermissionRepository userPermissions) {
+            UserPermissionRepository userPermissions,
+            UserRoleAssignmentRepository userRoleAssignments) {
         this.users = users;
         this.rolePermissions = rolePermissions;
         this.userPermissions = userPermissions;
+        this.userRoleAssignments = userRoleAssignments;
     }
 
     @GetMapping("/me")
@@ -48,13 +53,18 @@ public class CurrentUserController {
                 .orElseThrow(() -> ApiException.unauthorized("User not found"));
 
         boolean isAdmin = user.getRole() == UserRole.ADMIN;
+        List<UserRoleAssignment> roleLinks = isAdmin
+                ? List.of()
+                : userRoleAssignments.findAllByIdUserId(user.getId());
+        Integer primaryRoleId = roleLinks.isEmpty() ? null : roleLinks.get(0).getId().getRoleId();
+
         List<String> permissions;
         if (isAdmin) {
             permissions = List.of("*:*");
         } else {
             Set<String> effective = new LinkedHashSet<>();
-            if (user.getRoleId() != null) {
-                effective.addAll(rolePermissions.findPermissionKeysByRoleId(user.getRoleId()));
+            for (UserRoleAssignment link : roleLinks) {
+                effective.addAll(rolePermissions.findPermissionKeysByRoleId(link.getId().getRoleId()));
             }
             for (UserPermission up : userPermissions.findAllByIdUserId(user.getId())) {
                 String key = up.getResource().getName().toUpperCase(Locale.ROOT)
@@ -74,7 +84,7 @@ public class CurrentUserController {
                 user.getEmail(),
                 user.getRole().name(),
                 user.getCompanyId(),
-                user.getRoleId(),
+                primaryRoleId,
                 isAdmin,
                 permissions);
     }

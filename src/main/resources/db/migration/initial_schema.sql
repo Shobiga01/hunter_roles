@@ -46,16 +46,23 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     role VARCHAR(20) NOT NULL DEFAULT 'USER',
-    role_id INT NULL,
     password_hash TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (company_id) REFERENCES companies (id),
-    FOREIGN KEY (role_id) REFERENCES roles (id),
     CHECK (
         (role = 'USER' AND company_id IS NOT NULL)
         OR (role = 'ADMIN' AND company_id IS NULL)
     )
+);
+
+CREATE TABLE user_roles (
+    user_id INT NOT NULL,
+    role_id INT NOT NULL,
+
+    PRIMARY KEY (user_id, role_id),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE
 );
 
 CREATE TABLE user_permissions (

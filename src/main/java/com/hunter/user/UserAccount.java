@@ -29,9 +29,6 @@ public class UserAccount {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
-    @Column(name = "role_id")
-    private Integer roleId;
-
     @Column(name = "password_hash", columnDefinition = "text")
     private String passwordHash;
 
@@ -43,7 +40,6 @@ public class UserAccount {
         user.name = name;
         user.email = email;
         user.role = UserRole.USER;
-        user.roleId = 2;
         user.passwordHash = passwordHash;
         return user;
     }
@@ -76,14 +72,6 @@ public class UserAccount {
 
     public UserRole getRole() {
         return role;
-    }
-
-    public Integer getRoleId() {
-        return roleId;
-    }
-
-    public void setRoleId(Integer roleId) {
-        this.roleId = roleId;
     }
 
     public String getPasswordHash() {

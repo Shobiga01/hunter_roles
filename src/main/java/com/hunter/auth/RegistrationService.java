@@ -6,6 +6,9 @@ import com.hunter.auth.dto.RegistrationRequest;
 import com.hunter.auth.dto.RegistrationResponse;
 import com.hunter.common.exception.ApiException;
 import com.hunter.common.validation.InputValidation;
+import com.hunter.entity.UserRoleAssignment;
+import com.hunter.entity.UserRoleAssignmentId;
+import com.hunter.repository.UserRoleAssignmentRepository;
 import com.hunter.user.UserAccount;
 import com.hunter.user.UserAccountRepository;
 import com.hunter.workspace.Company;
@@ -22,12 +25,14 @@ public class RegistrationService {
 
     private final CompanyRepository companies;
     private final UserAccountRepository users;
+    private final UserRoleAssignmentRepository userRoleAssignments;
     private final PasswordEncoder passwordEncoder;
 
     public RegistrationService(CompanyRepository companies, UserAccountRepository users,
-            PasswordEncoder passwordEncoder) {
+            UserRoleAssignmentRepository userRoleAssignments, PasswordEncoder passwordEncoder) {
         this.companies = companies;
         this.users = users;
+        this.userRoleAssignments = userRoleAssignments;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -54,6 +59,7 @@ public class RegistrationService {
         String passwordHash = passwordEncoder.encode(account.password());
         Company company = companies.save(new Company(companyName, domain));
         UserAccount user = users.save(UserAccount.workspaceUser(company.getId(), account.name(), account.email(), passwordHash));
+        userRoleAssignments.save(new UserRoleAssignment(new UserRoleAssignmentId(user.getId(), 2)));
         return new RegistrationResponse(user.getId(), company.getId());
     }
 

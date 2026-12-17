@@ -63,8 +63,9 @@ public interface UserAccountRepository extends Repository<UserAccount, Integer> 
                           AND UPPER(up.action.name) = UPPER(:action)
                       )
                       AND EXISTS (
-                        SELECT 1 FROM com.hunter.entity.RolePermission rp
-                        WHERE rp.id.roleId = u.roleId
+                        SELECT 1 FROM com.hunter.entity.UserRoleAssignment ura, com.hunter.entity.RolePermission rp
+                        WHERE ura.id.userId = u.id
+                          AND rp.id.roleId = ura.id.roleId
                           AND UPPER(rp.resource.name) = UPPER(:resource)
                           AND UPPER(rp.action.name) = UPPER(:action)
                       )

@@ -11,14 +11,14 @@ public class UserSummaryResponse {
     private String role;
     private Integer roleId;
 
-    public static UserSummaryResponse from(UserAccount user) {
+    public static UserSummaryResponse from(UserAccount user, Integer roleId) {
         UserSummaryResponse response = new UserSummaryResponse();
         response.setId(user.getId());
         response.setCompanyId(user.getCompanyId());
         response.setName(user.getName());
         response.setEmail(user.getEmail());
         response.setRole(user.getRole().name());
-        response.setRoleId(user.getRoleId());
+        response.setRoleId(roleId);
         return response;
     }
 
