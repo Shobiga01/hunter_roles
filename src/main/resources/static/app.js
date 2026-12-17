@@ -2,6 +2,7 @@ const HunterApp = (() => {
     const TOKEN_KEY = "hunter_token";
     const WS_KEY = "hunter_workspace_id";
     const ICP_KEY = "hunter_icp_id";
+    const SIDEBAR_KEY = "hunter_sidebar_collapsed";
 
     let currentUser = null;
 
@@ -44,6 +45,41 @@ const HunterApp = (() => {
         }
         box.className = "alert " + (isOk ? "alert-ok" : "alert-error");
         box.textContent = message;
+    }
+
+    function setLoading(btn, loading, label) {
+        if (!btn) return;
+        if (loading) {
+            btn.dataset.prevHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span><span>${escapeHtml(label || "Working...")}</span>`;
+        } else {
+            btn.disabled = false;
+            if (btn.dataset.prevHtml) {
+                btn.innerHTML = btn.dataset.prevHtml;
+            }
+        }
+    }
+
+    function initPasswordToggles() {
+        document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+            btn.onclick = () => {
+                const input = document.getElementById(btn.dataset.togglePw);
+                if (!input) return;
+                const show = input.type === "password";
+                input.type = show ? "text" : "password";
+                btn.innerHTML = show
+                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                           <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path>
+                           <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path>
+                           <line x1="2" y1="2" x2="22" y2="22"></line>
+                       </svg>`
+                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                           <circle cx="12" cy="12" r="3"></circle>
+                       </svg>`;
+            };
+        });
     }
 
     async function api(path, options = {}) {
@@ -107,19 +143,36 @@ const HunterApp = (() => {
             window.location.href = "/index.html";
             return null;
         }
+        if (sessionStorage.getItem(SIDEBAR_KEY) === "1") {
+            document.body.classList.add("sidebar-collapsed");
+        }
+        renderSidebar(activeNav);
         renderTopbar(activeNav);
         return currentUser;
     }
 
-    function renderTopbar(activeNav) {
-        const host = document.getElementById("topbar");
+    function navIcon(id) {
+        if (id === "workspaces") {
+            return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>`;
+        }
+        if (id === "icps") {
+            return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>`;
+        }
+        if (id === "prospects") {
+            return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
+        }
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
+    }
+
+    function renderSidebar(activeNav) {
+        const host = document.getElementById("sidebar");
         if (!host || !currentUser) return;
 
         const navItems = [];
         if (currentUser.admin) {
             navItems.push({ id: "workspaces", label: "Workspaces", href: "/workspaces.html" });
         }
-        navItems.push({ id: "icps", label: "ICPs", href: "/icps.html" });
+        navItems.push({ id: "icps", label: "ICP Directory", href: "/icps.html" });
         navItems.push({ id: "prospects", label: "Prospects", href: "/prospects.html" });
         if (currentUser.admin) {
             navItems.push({ id: "permissions", label: "Permissions", href: "/permissions.html" });
@@ -128,14 +181,61 @@ const HunterApp = (() => {
         const linksHtml = navItems
             .map(
                 (item) =>
-                    `<a class="nav-link ${item.id === activeNav ? "active" : ""}" href="${item.href}">${item.label}</a>`
+                    `<a class="nav-link ${item.id === activeNav ? "active" : ""}" href="${item.href}" title="${item.label}">
+                        ${navIcon(item.id)}
+                        <span class="nav-text">${item.label}</span>
+                    </a>`
             )
             .join("");
 
         host.innerHTML = `
-            <div class="topbar-left">
-                <div class="brand-mark"><span class="brand-dot"></span>Hunter Desk</div>
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <div class="brand-mark">
+                        <span class="brand-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                        <span class="brand-text">Hunter</span>
+                    </div>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggleBtn" aria-label="Toggle sidebar">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
                 <nav class="nav-links">${linksHtml}</nav>
+            </div>
+            <div class="sidebar-foot">
+                <span class="sidebar-foot-text">Hunter B2B Workspace</span>
+            </div>
+        `;
+
+        document.getElementById("sidebarToggleBtn").onclick = () => {
+            document.body.classList.toggle("sidebar-collapsed");
+            const collapsed = document.body.classList.contains("sidebar-collapsed");
+            sessionStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0");
+        };
+    }
+
+    function renderTopbar(activeNav) {
+        const host = document.getElementById("topbar");
+        if (!host || !currentUser) return;
+
+        const titles = {
+            workspaces: "Workspaces Overview",
+            icps: "ICP Directory",
+            prospects: "Prospects Ledger",
+            permissions: "Roles & Permissions"
+        };
+
+        host.innerHTML = `
+            <div class="topbar-left">
+                <span class="topbar-title">${titles[activeNav] || "Hunter"}</span>
             </div>
             <div class="topbar-right">
                 <div class="user-chip">
@@ -161,6 +261,7 @@ const HunterApp = (() => {
 
     /* ---------- 1. Login Page ---------- */
     function initLogin() {
+        initPasswordToggles();
         if (getToken()) {
             api("/auth/me")
                 .then((me) => {
@@ -169,11 +270,13 @@ const HunterApp = (() => {
                 .catch(() => clearSession());
         }
         const form = document.getElementById("loginForm");
+        const submitBtn = document.getElementById("loginSubmitBtn");
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             showAlert("loginAlert", "");
             const email = document.getElementById("email").value.trim();
             const password = document.getElementById("password").value;
+            setLoading(submitBtn, true, "Signing in...");
             try {
                 const res = await api("/auth/login", {
                     method: "POST",
@@ -187,13 +290,16 @@ const HunterApp = (() => {
                 window.location.href = me.admin ? "/workspaces.html" : "/icps.html";
             } catch (err) {
                 showAlert("loginAlert", err.message);
+                setLoading(submitBtn, false);
             }
         });
     }
 
     /* ---------- 2. Register Page ---------- */
     function initRegister() {
+        initPasswordToggles();
         const form = document.getElementById("registerForm");
+        const submitBtn = document.getElementById("registerSubmitBtn");
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             showAlert("registerAlert", "");
@@ -204,6 +310,7 @@ const HunterApp = (() => {
                 companyName: document.getElementById("companyName").value.trim(),
                 companyDomain: document.getElementById("companyDomain").value.trim()
             };
+            setLoading(submitBtn, true, "Creating workspace...");
             try {
                 await api("/auth/register", {
                     method: "POST",
@@ -215,6 +322,7 @@ const HunterApp = (() => {
                 }, 1100);
             } catch (err) {
                 showAlert("registerAlert", err.message);
+                setLoading(submitBtn, false);
             }
         });
     }
@@ -229,8 +337,17 @@ const HunterApp = (() => {
         }
 
         const grid = document.getElementById("wsGrid");
+        const stats = document.getElementById("wsStats");
+        grid.innerHTML = `<div class="empty-state"><span class="spinner dark"></span> Loading workspaces...</div>`;
         try {
             const list = await api("/workspaces");
+            if (stats) {
+                stats.innerHTML = `
+                    <div class="stat-card"><div class="stat-label">Total Workspaces</div><div class="stat-value">${list.length}</div></div>
+                    <div class="stat-card"><div class="stat-label">Active Role</div><div class="stat-value">${escapeHtml(me.role)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Access Scope</div><div class="stat-value">All Companies</div></div>
+                `;
+            }
             if (!list.length) {
                 grid.innerHTML = `<div class="empty-state">No workspaces found.</div>`;
                 return;
@@ -242,12 +359,12 @@ const HunterApp = (() => {
                     <div>
                         <div class="ws-card-top">
                             <h3>${escapeHtml(ws.name)}</h3>
-                            <span class="mono">#${ws.id}</span>
+                            <span class="chip-pill chip-indigo mono">#${ws.id}</span>
                         </div>
                         <div class="ws-domain">${escapeHtml(ws.domain)}</div>
                     </div>
                     <div class="actions-cell">
-                        <button class="btn btn-dark btn-sm" onclick="HunterApp.openWorkspace(${ws.id}, 'icps')">Open ICPs</button>
+                        <button class="btn btn-primary btn-sm" onclick="HunterApp.openWorkspace(${ws.id}, 'icps')">Open ICPs</button>
                         <button class="btn btn-sm" onclick="HunterApp.openWorkspace(${ws.id}, 'prospects')">Prospects</button>
                     </div>
                 </div>`
@@ -297,6 +414,7 @@ const HunterApp = (() => {
         async function loadIcps(selectId = null) {
             try {
                 icps = await api(`/workspaces/${workspaceId}/icps`);
+                renderIcpStats();
                 renderIcpList();
                 if (icps.length) {
                     const target = icps.find((x) => x.id === selectId) || icps[0];
@@ -309,6 +427,23 @@ const HunterApp = (() => {
             } catch (err) {
                 showAlert("icpAlert", err.message);
             }
+        }
+
+        function renderIcpStats() {
+            const stats = document.getElementById("icpStats");
+            if (!stats) return;
+            const industrySet = new Set();
+            const countrySet = new Set();
+            icps.forEach((i) => {
+                (i.industries || []).forEach((x) => industrySet.add(x));
+                (i.hqCountries || []).forEach((x) => countrySet.add(x));
+            });
+            stats.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Total ICPs</div><div class="stat-value">${icps.length}</div></div>
+                <div class="stat-card"><div class="stat-label">Target Industries</div><div class="stat-value">${industrySet.size}</div></div>
+                <div class="stat-card"><div class="stat-label">Target Countries</div><div class="stat-value">${countrySet.size}</div></div>
+                <div class="stat-card"><div class="stat-label">Workspace</div><div class="stat-value">${escapeHtml(wsInfo.name)}</div></div>
+            `;
         }
 
         function renderIcpList() {
@@ -340,8 +475,12 @@ const HunterApp = (() => {
             sessionStorage.setItem(ICP_KEY, String(icp.id));
             renderIcpList();
 
-            const industries = (icp.industries || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("") || `<span class="tag">Any</span>`;
-            const countries = (icp.hqCountries || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("") || `<span class="tag">Any</span>`;
+            const industries =
+                (icp.industries || []).map((t) => `<span class="chip-pill chip-indigo">${escapeHtml(t)}</span>`).join("") ||
+                `<span class="chip-pill chip-sky">Any</span>`;
+            const countries =
+                (icp.hqCountries || []).map((t) => `<span class="chip-pill chip-emerald">${escapeHtml(t)}</span>`).join("") ||
+                `<span class="chip-pill chip-sky">Any</span>`;
             const sizeRange = `${icp.minSize ?? 0} – ${icp.maxSize ?? "∞"} employees`;
 
             const editBtn = hasPerm("ICP", "UPDATE")
@@ -351,7 +490,7 @@ const HunterApp = (() => {
                 ? `<button class="btn btn-danger btn-sm" id="deleteIcpBtn">Delete</button>`
                 : "";
             const prospectsBtn = hasPerm("PROSPECT", "READ")
-                ? `<button class="btn btn-dark btn-sm" id="viewProspectsBtn">View Prospects →</button>`
+                ? `<button class="btn btn-primary btn-sm" id="viewProspectsBtn">View Prospects →</button>`
                 : "";
 
             document.getElementById("icpDetail").innerHTML = `
@@ -379,7 +518,7 @@ const HunterApp = (() => {
                         </div>
                         <div>
                             <div class="kv-label">Company Size</div>
-                            <div class="mono">${escapeHtml(sizeRange)}</div>
+                            <div class="chip-pill chip-amber mono">${escapeHtml(sizeRange)}</div>
                         </div>
                     </div>
                 </div>
@@ -420,6 +559,7 @@ const HunterApp = (() => {
             showAlert("drawerAlert", "");
             backdrop.classList.remove("hidden");
 
+            const saveBtn = document.getElementById("saveIcpBtn");
             document.getElementById("icpForm").onsubmit = async (e) => {
                 e.preventDefault();
                 const splitCsv = (val) =>
@@ -435,6 +575,7 @@ const HunterApp = (() => {
                     minSize: document.getElementById("icpMin").value ? Number(document.getElementById("icpMin").value) : null,
                     maxSize: document.getElementById("icpMax").value ? Number(document.getElementById("icpMax").value) : null
                 };
+                setLoading(saveBtn, true, "Saving...");
                 try {
                     const saved = icp
                         ? await api(`/workspaces/${wsId}/icps/${icp.id}`, {
@@ -450,6 +591,8 @@ const HunterApp = (() => {
                     await loadIcps(saved.id);
                 } catch (err) {
                     showAlert("drawerAlert", err.message);
+                } finally {
+                    setLoading(saveBtn, false);
                 }
             };
         }
@@ -477,6 +620,16 @@ const HunterApp = (() => {
             showAlert("prospectAlert", "No workspace assigned.");
             return;
         }
+
+        document.querySelectorAll("[data-prospect-tab]").forEach((btn) => {
+            btn.onclick = () => {
+                document.querySelectorAll("[data-prospect-tab]").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const isTable = btn.dataset.prospectTab === "table";
+                document.getElementById("prospectTablePanel").classList.toggle("hidden", !isTable);
+                document.getElementById("prospectSummaryPanel").classList.toggle("hidden", isTable);
+            };
+        });
 
         const icps = await api(`/workspaces/${workspaceId}/icps`);
         const select = document.getElementById("icpSelector");
@@ -515,8 +668,52 @@ const HunterApp = (() => {
 
         async function loadProspects() {
             const tbody = document.getElementById("prospectTableBody");
+            const summaryBody = document.getElementById("prospectSummaryBody");
+            const stats = document.getElementById("prospectStats");
             try {
                 const prospects = await api(`/workspaces/${workspaceId}/icps/${currentIcpId}/prospects`);
+
+                if (stats) {
+                    const countries = new Set(prospects.map((p) => p.hqCountry).filter(Boolean));
+                    const empVals = prospects.map((p) => p.employeeCount).filter((v) => v != null);
+                    const avgEmp = empVals.length
+                        ? Math.round(empVals.reduce((a, b) => a + b, 0) / empVals.length)
+                        : 0;
+                    stats.innerHTML = `
+                        <div class="stat-card"><div class="stat-label">Linked Prospects</div><div class="stat-value">${prospects.length}</div></div>
+                        <div class="stat-card"><div class="stat-label">Countries</div><div class="stat-value">${countries.size}</div></div>
+                        <div class="stat-card"><div class="stat-label">Avg Employees</div><div class="stat-value">${avgEmp}</div></div>
+                    `;
+                }
+
+                if (summaryBody) {
+                    const byInd = {};
+                    prospects.forEach((p) => {
+                        const ind = p.industry || "Uncategorized";
+                        if (!byInd[ind]) byInd[ind] = { count: 0, empSum: 0, empCount: 0, countries: new Set() };
+                        byInd[ind].count += 1;
+                        if (p.employeeCount != null) {
+                            byInd[ind].empSum += p.employeeCount;
+                            byInd[ind].empCount += 1;
+                        }
+                        if (p.hqCountry) byInd[ind].countries.add(p.hqCountry);
+                    });
+                    const rows = Object.entries(byInd);
+                    summaryBody.innerHTML = rows.length
+                        ? rows
+                              .map(
+                                  ([ind, info]) => `
+                              <tr>
+                                  <td><span class="chip-pill chip-indigo">${escapeHtml(ind)}</span></td>
+                                  <td class="mono">${info.count}</td>
+                                  <td class="mono">${info.empCount ? Math.round(info.empSum / info.empCount) : "—"}</td>
+                                  <td>${Array.from(info.countries).map((c) => `<span class="chip-pill chip-sky">${escapeHtml(c)}</span>`).join(" ") || "—"}</td>
+                              </tr>`
+                              )
+                              .join("")
+                        : `<tr><td colspan="4" class="empty-state">No data for breakdown.</td></tr>`;
+                }
+
                 if (!prospects.length) {
                     tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No prospects linked to this ICP yet.</td></tr>`;
                     return;
@@ -534,8 +731,8 @@ const HunterApp = (() => {
                             <tr>
                                 <td><strong>${escapeHtml(p.name)}</strong></td>
                                 <td class="mono">${escapeHtml(p.domain)}</td>
-                                <td>${escapeHtml(p.industry || "—")}</td>
-                                <td>${escapeHtml(p.hqCountry || "—")}</td>
+                                <td>${p.industry ? `<span class="chip-pill chip-indigo">${escapeHtml(p.industry)}</span>` : "—"}</td>
+                                <td>${p.hqCountry ? `<span class="chip-pill chip-sky">${escapeHtml(p.hqCountry)}</span>` : "—"}</td>
                                 <td class="mono">${p.employeeCount ?? "—"}</td>
                                 <td class="mono">${escapeHtml(p.apolloOrgId || "—")}</td>
                                 ${actions}
@@ -585,6 +782,7 @@ const HunterApp = (() => {
             showAlert("drawerAlert", "");
             backdrop.classList.remove("hidden");
 
+            const saveBtn = document.getElementById("saveProspectBtn");
             document.getElementById("prospectForm").onsubmit = async (e) => {
                 e.preventDefault();
                 const payload = {
@@ -598,6 +796,7 @@ const HunterApp = (() => {
                         ? Number(document.getElementById("pEmployees").value)
                         : null
                 };
+                setLoading(saveBtn, true, "Saving...");
                 try {
                     if (prospect) {
                         await api(`/workspaces/${workspaceId}/icps/${currentIcpId}/prospects/${prospect.id}`, {
@@ -615,6 +814,8 @@ const HunterApp = (() => {
                     await loadProspects();
                 } catch (err) {
                     showAlert("drawerAlert", err.message);
+                } finally {
+                    setLoading(saveBtn, false);
                 }
             };
         }
@@ -634,6 +835,16 @@ const HunterApp = (() => {
             return;
         }
 
+        document.querySelectorAll("[data-rbac-tab]").forEach((btn) => {
+            btn.onclick = () => {
+                document.querySelectorAll("[data-rbac-tab]").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const isMatrix = btn.dataset.rbacTab === "matrix";
+                document.getElementById("rbacMatrixTab").classList.toggle("hidden", !isMatrix);
+                document.getElementById("rbacUsersTab").classList.toggle("hidden", isMatrix);
+            };
+        });
+
         let resources = [];
         let actions = [];
         let roles = [];
@@ -648,6 +859,7 @@ const HunterApp = (() => {
                     api("/rbac/roles"),
                     api("/rbac/users")
                 ]);
+                renderRbacStats();
                 renderResourcesAndActions();
                 renderRoleSelect();
                 renderMatrix();
@@ -655,6 +867,17 @@ const HunterApp = (() => {
             } catch (err) {
                 showAlert("rbacAlert", err.message);
             }
+        }
+
+        function renderRbacStats() {
+            const stats = document.getElementById("rbacStats");
+            if (!stats) return;
+            stats.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Resources</div><div class="stat-value">${resources.length}</div></div>
+                <div class="stat-card"><div class="stat-label">Actions</div><div class="stat-value">${actions.length}</div></div>
+                <div class="stat-card"><div class="stat-label">Roles</div><div class="stat-value">${roles.length}</div></div>
+                <div class="stat-card"><div class="stat-label">Users</div><div class="stat-value">${users.length}</div></div>
+            `;
         }
 
         function renderResourcesAndActions() {
@@ -760,13 +983,18 @@ const HunterApp = (() => {
                                     )
                                     .join("")}
                                </select>`;
+                    const permBtn =
+                        u.role === "ADMIN"
+                            ? `<span class="chip-pill chip-indigo">All</span>`
+                            : `<button type="button" class="btn btn-sm" data-user-perm="${u.id}">Permissions</button>`;
                     return `
                         <tr>
                             <td class="mono">#${u.id}</td>
-                            <td>${escapeHtml(u.name)}</td>
+                            <td><strong>${escapeHtml(u.name)}</strong></td>
                             <td class="mono">${escapeHtml(u.email)}</td>
                             <td class="mono">${u.companyId ? `#${u.companyId}` : "ALL"}</td>
                             <td>${roleControl}</td>
+                            <td>${permBtn}</td>
                         </tr>`;
                 })
                 .join("");
@@ -785,7 +1013,88 @@ const HunterApp = (() => {
                     }
                 };
             });
+
+            tbody.querySelectorAll("[data-user-perm]").forEach((btn) => {
+                btn.onclick = () => {
+                    const user = users.find((x) => x.id === Number(btn.dataset.userPerm));
+                    if (user) openUserPermDrawer(user);
+                };
+            });
         }
+
+        async function openUserPermDrawer(user) {
+            const backdrop = document.getElementById("userPermBackdrop");
+            document.getElementById("userPermTitle").textContent = `${user.name} (#${user.id})`;
+            const head = document.getElementById("userPermHead");
+            const body = document.getElementById("userPermBody");
+
+            try {
+                const effective = await api(`/rbac/users/${user.id}/permissions`);
+                const permSet = new Set(effective || []);
+
+                head.innerHTML =
+                    `<tr><th>Resource</th>` +
+                    actions.map((a) => `<th>${escapeHtml(a.name)}</th>`).join("") +
+                    `</tr>`;
+
+                body.innerHTML = resources
+                    .map(
+                        (r) =>
+                            `<tr><td><strong>${escapeHtml(r.name)}</strong></td>` +
+                            actions
+                                .map((a) => {
+                                    const key = `${r.name.toUpperCase()}:${a.name.toUpperCase()}`;
+                                    const checked = permSet.has(key) ? "checked" : "";
+                                    return `<td><input type="checkbox" class="matrix-check user-perm-check" data-res="${r.id}" data-act="${a.id}" ${checked}></td>`;
+                                })
+                                .join("") +
+                            `</tr>`
+                    )
+                    .join("");
+
+                backdrop.classList.remove("hidden");
+
+                const saveBtn = document.getElementById("saveUserPermBtn");
+                saveBtn.onclick = async () => {
+                    const entries = Array.from(document.querySelectorAll(".user-perm-check")).map((cb) => ({
+                        resourceId: Number(cb.dataset.res),
+                        actionId: Number(cb.dataset.act),
+                        allowed: cb.checked
+                    }));
+                    setLoading(saveBtn, true, "Saving...");
+                    try {
+                        await api(`/rbac/users/${user.id}/permissions`, {
+                            method: "PUT",
+                            body: JSON.stringify({ permissions: entries })
+                        });
+                        backdrop.classList.add("hidden");
+                        showToast(`Permissions updated for ${user.name}`);
+                    } catch (err) {
+                        showToast(err.message, true);
+                    } finally {
+                        setLoading(saveBtn, false);
+                    }
+                };
+
+                document.getElementById("resetUserPermBtn").onclick = async () => {
+                    try {
+                        await api(`/rbac/users/${user.id}/permissions`, {
+                            method: "PUT",
+                            body: JSON.stringify({ permissions: [] })
+                        });
+                        backdrop.classList.add("hidden");
+                        showToast(`Reset ${user.name} to role defaults`);
+                    } catch (err) {
+                        showToast(err.message, true);
+                    }
+                };
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        document.getElementById("closeUserPermBtn").onclick = () =>
+            document.getElementById("userPermBackdrop").classList.add("hidden");
 
         document.getElementById("addResourceForm").onsubmit = async (e) => {
             e.preventDefault();
@@ -835,12 +1144,14 @@ const HunterApp = (() => {
             }
         };
 
-        document.getElementById("saveMatrixBtn").onclick = async () => {
+        const saveMatrixBtn = document.getElementById("saveMatrixBtn");
+        saveMatrixBtn.onclick = async () => {
             if (!selectedRoleId) return;
-            const checked = Array.from(document.querySelectorAll(".matrix-check:checked")).map((cb) => ({
+            const checked = Array.from(document.querySelectorAll(".matrix-check:not(.user-perm-check):checked")).map((cb) => ({
                 resourceId: Number(cb.dataset.res),
                 actionId: Number(cb.dataset.act)
             }));
+            setLoading(saveMatrixBtn, true, "Saving...");
             try {
                 await api(`/rbac/roles/${selectedRoleId}/permissions`, {
                     method: "PUT",
@@ -850,6 +1161,8 @@ const HunterApp = (() => {
                 await refreshAll();
             } catch (err) {
                 showToast(err.message, true);
+            } finally {
+                setLoading(saveMatrixBtn, false);
             }
         };
 

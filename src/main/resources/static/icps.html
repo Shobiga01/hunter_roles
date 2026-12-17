@@ -3,38 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunter Desk — ICPs</title>
+    <title>Hunter — ICP Directory</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <header id="topbar" class="topbar"></header>
+    <div class="app-layout">
+        <aside id="sidebar" class="sidebar"></aside>
+        <div class="app-main">
+            <header id="topbar" class="topbar"></header>
 
-    <main class="page-wrap">
-        <div class="page-header">
-            <div>
-                <div class="eyebrow">Ideal Customer Profiles</div>
-                <h1>ICP Directory <span id="wsBadge" class="mono"></span></h1>
-            </div>
-            <div class="header-actions">
-                <button id="newIcpBtn" class="btn btn-primary hidden">+ New ICP</button>
-            </div>
-        </div>
-
-        <div id="icpAlert" class="alert hidden"></div>
-
-        <div class="split-grid">
-            <section class="panel">
-                <div class="panel-head">
-                    <h2>Profiles</h2>
+            <main class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <div class="eyebrow">Ideal Customer Profiles</div>
+                        <h1>ICP Directory</h1>
+                    </div>
+                    <div class="header-actions">
+                        <span id="wsBadge" class="ws-pill"></span>
+                        <button id="newIcpBtn" class="btn btn-primary hidden">+ New ICP</button>
+                    </div>
                 </div>
-                <ul id="icpList" class="icp-list"></ul>
-            </section>
 
-            <section id="icpDetail" class="panel">
-                <div class="empty-state">Select an ICP to inspect targeting criteria.</div>
-            </section>
+                <div id="icpStats" class="stats-row"></div>
+                <div id="icpAlert" class="alert hidden"></div>
+
+                <div class="split-grid">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h2>Profiles</h2>
+                        </div>
+                        <ul id="icpList" class="icp-list"></ul>
+                    </section>
+
+                    <section id="icpDetail" class="panel">
+                        <div class="empty-state">Select an ICP to inspect targeting criteria.</div>
+                    </section>
+                </div>
+            </main>
         </div>
-    </main>
+    </div>
 
     <div id="drawerBackdrop" class="drawer-backdrop hidden">
         <div class="drawer">
@@ -71,7 +78,7 @@
                             <input id="icpMax" type="number" min="0">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Save ICP</button>
+                    <button type="submit" id="saveIcpBtn" class="btn btn-primary btn-full">Save ICP</button>
                 </form>
             </div>
         </div>

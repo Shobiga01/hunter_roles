@@ -2,7 +2,9 @@ package com.hunter.auth;
 
 import com.hunter.auth.dto.CurrentUserResponse;
 import com.hunter.common.exception.ApiException;
+import com.hunter.entity.UserPermission;
 import com.hunter.repository.RolePermissionRepository;
+import com.hunter.repository.UserPermissionRepository;
 import com.hunter.user.UserAccount;
 import com.hunter.user.UserAccountRepository;
 import com.hunter.user.UserRole;
@@ -11,7 +13,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/auth")
@@ -19,10 +24,15 @@ public class CurrentUserController {
 
     private final UserAccountRepository users;
     private final RolePermissionRepository rolePermissions;
+    private final UserPermissionRepository userPermissions;
 
-    public CurrentUserController(UserAccountRepository users, RolePermissionRepository rolePermissions) {
+    public CurrentUserController(
+            UserAccountRepository users,
+            RolePermissionRepository rolePermissions,
+            UserPermissionRepository userPermissions) {
         this.users = users;
         this.rolePermissions = rolePermissions;
+        this.userPermissions = userPermissions;
     }
 
     @GetMapping("/me")
@@ -38,11 +48,25 @@ public class CurrentUserController {
                 .orElseThrow(() -> ApiException.unauthorized("User not found"));
 
         boolean isAdmin = user.getRole() == UserRole.ADMIN;
-        List<String> permissions = isAdmin
-                ? List.of("*:*")
-                : (user.getRoleId() == null
-                        ? List.of()
-                        : rolePermissions.findPermissionKeysByRoleId(user.getRoleId()));
+        List<String> permissions;
+        if (isAdmin) {
+            permissions = List.of("*:*");
+        } else {
+            Set<String> effective = new LinkedHashSet<>();
+            if (user.getRoleId() != null) {
+                effective.addAll(rolePermissions.findPermissionKeysByRoleId(user.getRoleId()));
+            }
+            for (UserPermission up : userPermissions.findAllByIdUserId(user.getId())) {
+                String key = up.getResource().getName().toUpperCase(Locale.ROOT)
+                        + ":" + up.getAction().getName().toUpperCase(Locale.ROOT);
+                if (up.isAllowed()) {
+                    effective.add(key);
+                } else {
+                    effective.remove(key);
+                }
+            }
+            permissions = List.copyOf(effective);
+        }
 
         return new CurrentUserResponse(
                 user.getId(),

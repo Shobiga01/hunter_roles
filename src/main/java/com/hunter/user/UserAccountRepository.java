@@ -47,11 +47,28 @@ public interface UserAccountRepository extends Repository<UserAccount, Integer> 
                 OR (
                   u.role = com.hunter.user.UserRole.USER
                   AND u.companyId = :companyId
-                  AND EXISTS (
-                    SELECT 1 FROM com.hunter.entity.RolePermission rp
-                    WHERE rp.id.roleId = u.roleId
-                      AND UPPER(rp.resource.name) = UPPER(:resource)
-                      AND UPPER(rp.action.name) = UPPER(:action)
+                  AND (
+                    EXISTS (
+                      SELECT 1 FROM com.hunter.entity.UserPermission up
+                      WHERE up.id.userId = u.id
+                        AND UPPER(up.resource.name) = UPPER(:resource)
+                        AND UPPER(up.action.name) = UPPER(:action)
+                        AND up.allowed = true
+                    )
+                    OR (
+                      NOT EXISTS (
+                        SELECT 1 FROM com.hunter.entity.UserPermission up
+                        WHERE up.id.userId = u.id
+                          AND UPPER(up.resource.name) = UPPER(:resource)
+                          AND UPPER(up.action.name) = UPPER(:action)
+                      )
+                      AND EXISTS (
+                        SELECT 1 FROM com.hunter.entity.RolePermission rp
+                        WHERE rp.id.roleId = u.roleId
+                          AND UPPER(rp.resource.name) = UPPER(:resource)
+                          AND UPPER(rp.action.name) = UPPER(:action)
+                      )
+                    )
                   )
                 )
               )

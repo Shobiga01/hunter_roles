@@ -3,91 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunter Desk — Roles &amp; Permissions</title>
+    <title>Hunter — Roles &amp; Permissions</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <header id="topbar" class="topbar"></header>
+    <div class="app-layout">
+        <aside id="sidebar" class="sidebar"></aside>
+        <div class="app-main">
+            <header id="topbar" class="topbar"></header>
 
-    <main class="page-wrap">
-        <div class="page-header">
-            <div>
-                <div class="eyebrow">Dynamic RBAC Control</div>
-                <h1>Roles &amp; Permissions</h1>
-            </div>
-        </div>
-
-        <div id="rbacAlert" class="alert hidden"></div>
-
-        <div class="rbac-grid">
-            <section class="panel" style="padding: 18px;">
-                <h2 style="font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 12px;">Resources</h2>
-                <form id="addResourceForm" class="inline-form">
-                    <input id="newResourceName" type="text" placeholder="e.g. ICP" required>
-                    <button type="submit" class="btn btn-dark btn-sm">Add</button>
-                </form>
-                <div id="resourceChips" class="pill-row"></div>
-
-                <hr style="border: none; border-top: 1px solid var(--line); margin: 20px 0;">
-
-                <h2 style="font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 12px;">Actions</h2>
-                <form id="addActionForm" class="inline-form">
-                    <input id="newActionName" type="text" placeholder="e.g. DELETE" required>
-                    <button type="submit" class="btn btn-dark btn-sm">Add</button>
-                </form>
-                <div id="actionChips" class="pill-row"></div>
-
-                <hr style="border: none; border-top: 1px solid var(--line); margin: 20px 0;">
-
-                <h2 style="font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 12px;">Create Custom Role</h2>
-                <form id="addRoleForm">
-                    <div class="field">
-                        <input id="newRoleName" type="text" placeholder="Role name (e.g. MANAGER)" required>
-                    </div>
-                    <div class="field">
-                        <input id="newRoleCompanyId" type="number" min="1" placeholder="Workspace ID (blank = global)">
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-full btn-sm">Create Role</button>
-                </form>
-            </section>
-
-            <section class="panel">
-                <div class="panel-head">
-                    <h2>Permission Matrix</h2>
-                    <div class="header-actions">
-                        <select id="roleSelect" aria-label="Select Role"></select>
-                        <button id="saveMatrixBtn" class="btn btn-primary btn-sm">Save Permissions</button>
+            <main class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <div class="eyebrow">Access Control</div>
+                        <h1>Roles &amp; Permissions</h1>
                     </div>
                 </div>
-                <div class="table-wrap">
+
+                <div id="rbacStats" class="stats-row"></div>
+                <div id="rbacAlert" class="alert hidden"></div>
+
+                <div class="tabs-bar">
+                    <button type="button" class="tab-btn active" data-rbac-tab="matrix">Role Permission Matrix</button>
+                    <button type="button" class="tab-btn" data-rbac-tab="users">Users &amp; Overrides</button>
+                </div>
+
+                <div id="rbacMatrixTab" class="rbac-grid">
+                    <section class="panel rbac-side">
+                        <h2>Resources</h2>
+                        <form id="addResourceForm" class="inline-form">
+                            <input id="newResourceName" type="text" placeholder="e.g. ICP" required>
+                            <button type="submit" class="btn btn-dark btn-sm">Add</button>
+                        </form>
+                        <div id="resourceChips" class="pill-row"></div>
+
+                        <hr class="side-divider">
+
+                        <h2>Actions</h2>
+                        <form id="addActionForm" class="inline-form">
+                            <input id="newActionName" type="text" placeholder="e.g. DELETE" required>
+                            <button type="submit" class="btn btn-dark btn-sm">Add</button>
+                        </form>
+                        <div id="actionChips" class="pill-row"></div>
+
+                        <hr class="side-divider">
+
+                        <h2>Create Custom Role</h2>
+                        <form id="addRoleForm">
+                            <div class="field">
+                                <input id="newRoleName" type="text" placeholder="Role name (e.g. MANAGER)" required>
+                            </div>
+                            <div class="field">
+                                <input id="newRoleCompanyId" type="number" min="1" placeholder="Workspace ID (blank = global)">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full btn-sm">Create Role</button>
+                        </form>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h2>Permission Matrix</h2>
+                            <div class="header-actions">
+                                <select id="roleSelect" aria-label="Select Role"></select>
+                                <button id="saveMatrixBtn" class="btn btn-primary">Save Permissions</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead id="matrixHead"></thead>
+                                <tbody id="matrixBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <section id="rbacUsersTab" class="panel hidden">
+                    <div class="panel-head">
+                        <h2>Assign Roles &amp; User Overrides</h2>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Workspace</th>
+                                    <th>Assigned Role</th>
+                                    <th>User Permissions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="userPermBackdrop" class="drawer-backdrop hidden">
+        <div class="drawer" style="max-width: 540px;">
+            <div>
+                <div class="drawer-head">
+                    <div>
+                        <div class="eyebrow">User Override</div>
+                        <h2 id="userPermTitle">User Permissions</h2>
+                    </div>
+                    <button type="button" class="btn btn-sm" id="closeUserPermBtn">Close</button>
+                </div>
+                <div class="table-wrap" style="margin-bottom: 18px;">
                     <table>
-                        <thead id="matrixHead"></thead>
-                        <tbody id="matrixBody"></tbody>
+                        <thead id="userPermHead"></thead>
+                        <tbody id="userPermBody"></tbody>
                     </table>
                 </div>
-            </section>
+                <div class="actions-cell">
+                    <button type="button" id="saveUserPermBtn" class="btn btn-primary">Save User Permissions</button>
+                    <button type="button" id="resetUserPermBtn" class="btn">Reset to Role Defaults</button>
+                </div>
+            </div>
         </div>
-
-        <section class="panel">
-            <div class="panel-head">
-                <h2>Assign Roles to Users</h2>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>User ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Workspace</th>
-                            <th>Assigned Role</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usersTableBody"></tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+    </div>
 
     <script src="/app.js"></script>
     <script>HunterApp.initPermissions();</script>

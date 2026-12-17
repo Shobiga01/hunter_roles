@@ -1,6 +1,7 @@
 package com.hunter.service;
 
 import com.hunter.dto.AssignPermissionsRequest;
+import com.hunter.dto.AssignUserPermissionsRequest;
 import com.hunter.dto.CreateRoleRequest;
 import com.hunter.dto.RoleResponse;
 import com.hunter.dto.UserSummaryResponse;
@@ -9,12 +10,15 @@ import com.hunter.entity.Resource;
 import com.hunter.entity.Role;
 import com.hunter.entity.RolePermission;
 import com.hunter.entity.RolePermissionId;
+import com.hunter.entity.UserPermission;
+import com.hunter.entity.UserPermissionId;
 import com.hunter.exception.BadRequestException;
 import com.hunter.exception.ResourceNotFoundException;
 import com.hunter.repository.ActionRepository;
 import com.hunter.repository.ResourceRepository;
 import com.hunter.repository.RolePermissionRepository;
 import com.hunter.repository.RoleRepository;
+import com.hunter.repository.UserPermissionRepository;
 import com.hunter.user.UserAccount;
 import com.hunter.user.UserAccountRepository;
 import com.hunter.user.UserRole;
@@ -22,8 +26,10 @@ import com.hunter.workspace.CompanyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class RbacService {
@@ -32,6 +38,7 @@ public class RbacService {
     private final ActionRepository actionRepository;
     private final RoleRepository roleRepository;
     private final RolePermissionRepository rolePermissionRepository;
+    private final UserPermissionRepository userPermissionRepository;
     private final UserAccountRepository userAccountRepository;
     private final CompanyRepository companyRepository;
 
@@ -40,12 +47,14 @@ public class RbacService {
             ActionRepository actionRepository,
             RoleRepository roleRepository,
             RolePermissionRepository rolePermissionRepository,
+            UserPermissionRepository userPermissionRepository,
             UserAccountRepository userAccountRepository,
             CompanyRepository companyRepository) {
         this.resourceRepository = resourceRepository;
         this.actionRepository = actionRepository;
         this.roleRepository = roleRepository;
         this.rolePermissionRepository = rolePermissionRepository;
+        this.userPermissionRepository = userPermissionRepository;
         this.userAccountRepository = userAccountRepository;
         this.companyRepository = companyRepository;
     }
@@ -188,6 +197,56 @@ public class RbacService {
         }
         user.setRoleId(roleId);
         return UserSummaryResponse.from(userAccountRepository.save(user));
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getUserEffectivePermissions(Integer userId) {
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+        if (user.getRole() == UserRole.ADMIN) {
+            return List.of("*:*");
+        }
+        Set<String> effective = new LinkedHashSet<>();
+        if (user.getRoleId() != null) {
+            effective.addAll(rolePermissionRepository.findPermissionKeysByRoleId(user.getRoleId()));
+        }
+        for (UserPermission up : userPermissionRepository.findAllByIdUserId(userId)) {
+            String key = up.getResource().getName().toUpperCase(Locale.ROOT)
+                    + ":" + up.getAction().getName().toUpperCase(Locale.ROOT);
+            if (up.isAllowed()) {
+                effective.add(key);
+            } else {
+                effective.remove(key);
+            }
+        }
+        return List.copyOf(effective);
+    }
+
+    @Transactional
+    public List<String> assignUserPermissions(Integer userId, AssignUserPermissionsRequest request) {
+        UserAccount user = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+        if (user.getRole() == UserRole.ADMIN) {
+            throw new BadRequestException("Global ADMIN already has all permissions");
+        }
+
+        userPermissionRepository.deleteAllByIdUserId(userId);
+        userPermissionRepository.flush();
+
+        for (AssignUserPermissionsRequest.UserPermissionEntry entry : request.getPermissions()) {
+            if (!resourceRepository.existsById(entry.resourceId())) {
+                throw new ResourceNotFoundException("Resource not found: " + entry.resourceId());
+            }
+            if (!actionRepository.existsById(entry.actionId())) {
+                throw new ResourceNotFoundException("Action not found: " + entry.actionId());
+            }
+            userPermissionRepository.save(new UserPermission(
+                    new UserPermissionId(userId, entry.resourceId(), entry.actionId()),
+                    entry.allowed()));
+        }
+        userPermissionRepository.flush();
+
+        return getUserEffectivePermissions(userId);
     }
 
     private Role findRole(Integer roleId) {

@@ -1,6 +1,7 @@
 package com.hunter.controller;
 
 import com.hunter.dto.AssignPermissionsRequest;
+import com.hunter.dto.AssignUserPermissionsRequest;
 import com.hunter.dto.AssignUserRoleRequest;
 import com.hunter.dto.CreateRoleRequest;
 import com.hunter.dto.NameRequest;
@@ -96,5 +97,17 @@ public class RbacController {
             @PathVariable Integer userId,
             @Valid @RequestBody AssignUserRoleRequest request) {
         return ResponseEntity.ok(rbacService.assignUserRole(userId, request.getRoleId()));
+    }
+
+    @GetMapping("/users/{userId}/permissions")
+    public ResponseEntity<List<String>> getUserPermissions(@PathVariable Integer userId) {
+        return ResponseEntity.ok(rbacService.getUserEffectivePermissions(userId));
+    }
+
+    @PutMapping("/users/{userId}/permissions")
+    public ResponseEntity<List<String>> assignUserPermissions(
+            @PathVariable Integer userId,
+            @Valid @RequestBody AssignUserPermissionsRequest request) {
+        return ResponseEntity.ok(rbacService.assignUserPermissions(userId, request));
     }
 }

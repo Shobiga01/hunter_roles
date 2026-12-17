@@ -3,53 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunter Desk — Register Workspace</title>
+    <title>Hunter — Create Workspace</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
     <div class="auth-shell">
         <aside class="auth-aside">
-            <div class="brand-mark"><span class="brand-dot"></span>Hunter Desk</div>
-            <div>
-                <h2 class="auth-headline">Spin up a dedicated company workspace.</h2>
-                <p class="auth-copy">New accounts are provisioned with the workspace USER role by default and isolated to your company.</p>
+            <div class="brand-mark">
+                <span class="brand-badge">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+                <span>Hunter</span>
             </div>
+
+            <div class="aside-center">
+                <span class="aside-kicker">TEAM ONBOARDING</span>
+                <h2 class="auth-headline">Set up your company workspace in under a minute.</h2>
+                <p class="auth-copy">Keep your team's target industries, company sizes, and prospect lists organized in one dedicated space.</p>
+            </div>
+
             <div class="auth-meta">
-                <span>DEFAULT ROLE: USER</span>
-                <span>12+ CHAR PASSWORD</span>
+                <span>TARGET PROFILES</span>
+                <span>ACCOUNT DISCOVERY</span>
+                <span>TEAM WORKSPACES</span>
             </div>
         </aside>
 
         <main class="auth-main">
             <section class="auth-card">
-                <h1>Register workspace</h1>
-                <p class="auth-sub">Create your company and first workspace user.</p>
+                <h1>Create workspace</h1>
+                <p class="auth-sub">Enter your details and company domain to get started.</p>
                 <div id="registerAlert" class="alert hidden"></div>
 
                 <form id="registerForm">
                     <div class="field">
                         <label for="name">Full Name</label>
-                        <input id="name" type="text" placeholder="David Sales" required>
+                        <div class="input-wrap">
+                            <span class="input-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <input id="name" type="text" placeholder="David Sales" required>
+                        </div>
                     </div>
                     <div class="field">
                         <label for="email">Work Email</label>
-                        <input id="email" type="email" placeholder="david@company.com" required>
+                        <div class="input-wrap">
+                            <span class="input-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                    <path d="m22 7-10 6L2 7"></path>
+                                </svg>
+                            </span>
+                            <input id="email" type="email" placeholder="david@company.com" required>
+                        </div>
                     </div>
                     <div class="field">
                         <label for="password">Password (12+ characters)</label>
-                        <input id="password" type="password" minlength="12" placeholder="At least 12 characters" required>
+                        <div class="input-wrap has-toggle">
+                            <span class="input-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <input id="password" type="password" minlength="12" placeholder="At least 12 characters" required>
+                            <button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Show or hide password">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                     <div class="field-row">
                         <div class="field">
                             <label for="companyName">Company Name</label>
-                            <input id="companyName" type="text" placeholder="Acme Solutions" required>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 21h18"></path>
+                                        <path d="M5 21V7l8-4v18"></path>
+                                        <path d="M19 21V11l-6-4"></path>
+                                    </svg>
+                                </span>
+                                <input id="companyName" type="text" placeholder="Acme Solutions" required>
+                            </div>
                         </div>
                         <div class="field">
                             <label for="companyDomain">Company Domain</label>
-                            <input id="companyDomain" type="text" placeholder="acmesolutions.com" required>
+                            <div class="input-wrap">
+                                <span class="input-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M2 12h20"></path>
+                                    </svg>
+                                </span>
+                                <input id="companyDomain" type="text" placeholder="acmesolutions.com" required>
+                            </div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Create workspace</button>
+                    <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-full">Create workspace</button>
                 </form>
 
                 <div class="auth-switch">

@@ -3,26 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunter Desk — Workspaces</title>
+    <title>Hunter — Workspaces</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <header id="topbar" class="topbar"></header>
+    <div class="app-layout">
+        <aside id="sidebar" class="sidebar"></aside>
+        <div class="app-main">
+            <header id="topbar" class="topbar"></header>
 
-    <main class="page-wrap">
-        <div class="page-header">
-            <div>
-                <div class="eyebrow">Global Admin Directory</div>
-                <h1>All Workspaces</h1>
-            </div>
-            <div class="header-actions">
-                <a class="btn btn-dark" href="/permissions.html">Manage Roles &amp; Permissions</a>
-            </div>
+            <main class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <div class="eyebrow">Global Admin Directory</div>
+                        <h1>All Workspaces</h1>
+                    </div>
+                    <div class="header-actions">
+                        <a class="btn btn-dark" href="/permissions.html">Manage Roles &amp; Permissions</a>
+                    </div>
+                </div>
+
+                <div id="wsStats" class="stats-row"></div>
+                <div id="wsAlert" class="alert hidden"></div>
+                <div id="wsGrid" class="ws-grid"></div>
+            </main>
         </div>
-
-        <div id="wsAlert" class="alert hidden"></div>
-        <div id="wsGrid" class="ws-grid"></div>
-    </main>
+    </div>
 
     <script src="/app.js"></script>
     <script>HunterApp.initWorkspaces();</script>
